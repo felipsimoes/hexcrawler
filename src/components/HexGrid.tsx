@@ -121,9 +121,18 @@ export function HexGrid({
                   height={drawSize * 2}
                   className="hex-cell__placeholder"
                 />
-                <text x={cx} y={cy + 4} className="hex-cell__placeholder-icon" textAnchor="middle">
-                  ✎
-                </text>
+                <g
+                  className="hex-cell__placeholder-icon"
+                  transform={`translate(${cx - 7}, ${cy - 7}) scale(0.6)`}
+                  stroke="currentColor"
+                  strokeWidth={1.8}
+                  fill="none"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M12 20h9" />
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" />
+                </g>
               </g>
             )}
             {showLabels && hex?.name && (

@@ -88,13 +88,33 @@ function App() {
           <main className="editor-layout no-print">
             <div className="editor-workspace">
               <aside className="editor-layout__map">
-                <HexGrid
-                  hexes={map.hexes}
-                  selectedHexId={selectedHexId}
-                  interactive
-                  onSelectHex={setSelectedHexId}
-                  onOpenHex={openSubMap}
-                />
+                <div className="map-card__header">
+                  <span className="map-card__title">{t('hexGrid.regionMap')}</span>
+                  <span className="map-card__hint">{t('hexGrid.hint')}</span>
+                </div>
+                <div className="hex-stage">
+                  <HexGrid
+                    hexes={map.hexes}
+                    selectedHexId={selectedHexId}
+                    interactive
+                    onSelectHex={setSelectedHexId}
+                    onOpenHex={openSubMap}
+                  />
+                </div>
+                <div className="legend">
+                  <span className="legend__item">
+                    <span className="legend__swatch legend__swatch--named" />
+                    {t('hexGrid.legendNamed')}
+                  </span>
+                  <span className="legend__item">
+                    <span className="legend__swatch legend__swatch--nested" />
+                    {t('hexGrid.legendNested')}
+                  </span>
+                  <span className="legend__item">
+                    <span className="legend__swatch legend__swatch--selected" />
+                    {t('hexGrid.legendSelected')}
+                  </span>
+                </div>
                 <div className="hex-jump" role="listbox" aria-label={t('hexEditor.jump')}>
                   {map.hexes.map((hex) => (
                     <button

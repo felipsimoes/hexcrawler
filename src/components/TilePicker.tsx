@@ -6,6 +6,7 @@ import {
   isTileReference,
   toTileReference,
 } from '../lib/tiles'
+import { IconCheck } from './icons'
 
 interface TilePickerProps {
   selectedValue: string | null
@@ -28,34 +29,39 @@ export function TilePicker({ selectedValue, onSelect }: TilePickerProps) {
 
   return (
     <div className="tile-picker">
-      <div className="tile-picker__header">
-        <span className="tile-picker__label">{t('tilePicker.choose')}</span>
-        <div className="tile-picker__categories">
-          {TILE_CATEGORIES.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              className={`tile-picker__category${cat === category ? ' tile-picker__category--active' : ''}`}
-              onClick={() => setCategory(cat)}
-            >
-              {categoryLabel(cat)}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="tile-picker__grid">
-        {tiles.map((tile) => (
+      <div className="tile-picker__categories">
+        {TILE_CATEGORIES.map((cat) => (
           <button
-            key={tile.id}
+            key={cat}
             type="button"
-            className={`tile-picker__item${selectedTileId === tile.id ? ' tile-picker__item--selected' : ''}`}
-            onClick={() => onSelect(toTileReference(tile.id))}
-            title={tile.label}
+            className={`pill${cat === category ? ' pill--active' : ''}`}
+            onClick={() => setCategory(cat)}
           >
-            <img src={tile.url} alt={tile.label} loading="lazy" />
-            <span>{tile.label}</span>
+            {categoryLabel(cat)}
           </button>
         ))}
+      </div>
+      <div className="tile-grid">
+        {tiles.map((tile) => {
+          const selected = selectedTileId === tile.id
+          return (
+            <button
+              key={tile.id}
+              type="button"
+              className={`tile-item${selected ? ' tile-item--selected' : ''}`}
+              onClick={() => onSelect(toTileReference(tile.id))}
+              title={tile.label}
+            >
+              <img src={tile.url} alt={tile.label} loading="lazy" />
+              <span className="tile-item__label">{tile.label}</span>
+              {selected && (
+                <span className="tile-item__check">
+                  <IconCheck />
+                </span>
+              )}
+            </button>
+          )
+        })}
       </div>
     </div>
   )

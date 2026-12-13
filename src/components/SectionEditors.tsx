@@ -38,67 +38,71 @@ export function SectionEditors({
 
   return (
     <div className="section-editors">
-      <div className="sheet-tabs" role="tablist">
+      <div className="tabs" role="tablist">
         <button
           type="button"
           role="tab"
           aria-selected={tab === 'encounters'}
-          className={tab === 'encounters' ? 'sheet-tabs__tab sheet-tabs__tab--active' : 'sheet-tabs__tab'}
+          className={`tab${tab === 'encounters' ? ' tab--active' : ''}`}
           onClick={() => setTab('encounters')}
         >
-          {t('sections.encounters')}
+          {t('sections.encounters')} <span className="tab__count">{map.encounters.length}</span>
         </button>
         <button
           type="button"
           role="tab"
           aria-selected={tab === 'rumours'}
-          className={tab === 'rumours' ? 'sheet-tabs__tab sheet-tabs__tab--active' : 'sheet-tabs__tab'}
+          className={`tab${tab === 'rumours' ? ' tab--active' : ''}`}
           onClick={() => setTab('rumours')}
         >
-          {t('sections.rumours')}
+          {t('sections.rumours')} <span className="tab__count">{map.rumours.length}</span>
         </button>
         <button
           type="button"
           role="tab"
           aria-selected={tab === 'factions'}
-          className={tab === 'factions' ? 'sheet-tabs__tab sheet-tabs__tab--active' : 'sheet-tabs__tab'}
+          className={`tab${tab === 'factions' ? ' tab--active' : ''}`}
           onClick={() => setTab('factions')}
         >
-          {t('sections.factions')}
+          {t('sections.factions')} <span className="tab__count">{map.factions.length}</span>
         </button>
       </div>
 
       {tab === 'encounters' && (
       <section className="panel" role="tabpanel">
         <p className="panel-subtitle">{t('sections.encountersSubtitle')}</p>
-        {map.encounters.map((encounter, index) => (
-          <label key={index} className="field field--inline">
-            <span>{index + 1}.</span>
-            <input
-              type="text"
-              value={encounter}
-              onChange={(e) => onSetEncounter(index, e.target.value)}
-              placeholder={t('sections.encounterPlaceholder', { n: index + 1 })}
-            />
-          </label>
-        ))}
+        <div className="encounter-list">
+          {map.encounters.map((encounter, index) => (
+            <label key={index} className="encounter-row">
+              <span className="encounter-row__index">{index + 1}</span>
+              <input
+                type="text"
+                value={encounter}
+                onChange={(e) => onSetEncounter(index, e.target.value)}
+                placeholder={t('sections.encounterPlaceholder', { n: index + 1 })}
+              />
+            </label>
+          ))}
+        </div>
       </section>
       )}
 
       {tab === 'rumours' && (
       <section className="panel" role="tabpanel">
         <p className="panel-subtitle">{t('sections.rumoursSubtitle')}</p>
-        {map.rumours.map((rumour, index) => (
-          <label key={index} className="field field--inline">
-            <span>{index + 1}.</span>
-            <input
-              type="text"
-              value={rumour}
-              onChange={(e) => onSetRumour(index, e.target.value)}
-              placeholder={t('sections.rumourPlaceholder', { n: index + 1 })}
-            />
-          </label>
-        ))}
+        <div className="encounter-list">
+          {map.rumours.map((rumour, index) => (
+            <label key={index} className="encounter-row">
+              <span className="encounter-row__index">{index + 1}</span>
+              <input
+                type="text"
+                value={rumour}
+                onChange={(e) => onSetRumour(index, e.target.value)}
+                placeholder={t('sections.rumourPlaceholder', { n: index + 1 })}
+              />
+            </label>
+          ))}
+        </div>
       </section>
       )}
 

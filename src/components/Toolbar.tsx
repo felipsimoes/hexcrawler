@@ -1,9 +1,10 @@
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createEmptyTemplate } from '../data/empty-template'
 import { OAKWOOD_TEMPLATE } from '../data/oakwood-template'
 import { useI18n, translateError } from '../i18n'
 import { exportMap, importMapFromFile, isHexcrawlFile } from '../lib/persistence'
 import { cloneMap } from '../lib/validation'
+import { IconChevronDown, IconDownload, IconFile, IconMap, IconUpload } from './icons'
 import type { HexCrawlerMap } from '../types/map'
 import type { Locale } from '../i18n'
 
@@ -17,22 +18,26 @@ interface ToolbarProps {
   map: HexCrawlerMap
 }
 
-function LanguageSwitcher() {
+function LanguageToggle() {
   const { locale, setLocale, t } = useI18n()
+  const options: Array<{ value: Locale; label: string }> = [
+    { value: 'en', label: 'EN' },
+    { value: 'pt-BR', label: 'PT' },
+  ]
 
   return (
-    <label className="toolbar__language">
-      <span className="sr-only">{t('toolbar.language')}</span>
-      <select
-        className="toolbar__language-select"
-        value={locale}
-        onChange={(e) => setLocale(e.target.value as Locale)}
-        aria-label={t('toolbar.language')}
-      >
-        <option value="en">EN</option>
-        <option value="pt-BR">PT</option>
-      </select>
-    </label>
+    <div className="lang-toggle toolbar__language" role="group" aria-label={t('toolbar.language')}>
+      {options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          className={locale === option.value ? 'lang-toggle__option--active' : undefined}
+          onClick={() => setLocale(option.value)}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
   )
 }
 
@@ -47,6 +52,17 @@ export function Toolbar({
 }: ToolbarProps) {
   const { t } = useI18n()
   const importRef = useRef<HTMLInputElement>(null)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const handleClick = (e: MouseEvent) => {
+      if (!menuRef.current?.contains(e.target as Node)) setMenuOpen(false)
+    }
+    document.addEventListener('click', handleClick)
+    return () => document.removeEventListener('click', handleClick)
+  }, [menuOpen])
 
   const handleImportFile = async (file: File | undefined) => {
     if (!file || !isHexcrawlFile(file)) return
@@ -60,6 +76,7 @@ export function Toolbar({
   }
 
   const confirmAndNew = (template: HexCrawlerMap, labelKey: 'confirm.blankLabel' | 'confirm.sampleLabel') => {
+    setMenuOpen(false)
     if (window.confirm(t('confirm.newMap', { label: t(labelKey) }))) {
       onNew(cloneMap(template))
     }
@@ -67,24 +84,54 @@ export function Toolbar({
 
   return (
     <header className="toolbar no-print">
-      <label className="toolbar__title field">
-        <span className="sr-only">{t('toolbar.mapTitle')}</span>
-        <input
-          type="text"
-          className="toolbar__title-input"
-          value={title}
-          onChange={(e) => onTitleChange(e.target.value)}
-          placeholder={t('toolbar.mapTitle')}
-        />
-      </label>
+      <div className="toolbar__brand">
+        <span className="toolbar__mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48">
+            <polygon
+              points="24,3 43,14 43,34 24,45 5,34 5,14"
+              fill="none"
+              stroke="#6d4e20"
+              strokeWidth={2.5}
+            />
+            <polygon
+              points="24,12 36,19 36,33 24,40 12,33 12,19"
+              fill="#c99b4f"
+              opacity={0.35}
+            />
+          </svg>
+        </span>
+        <div className="toolbar__text">
+          <span className="toolbar__eyebrow">{t('toolbar.eyebrow')}</span>
+          <label className="toolbar__title field">
+            <span className="sr-only">{t('toolbar.mapTitle')}</span>
+            <input
+              type="text"
+              className="toolbar__title-input"
+              value={title}
+              onChange={(e) => onTitleChange(e.target.value)}
+              placeholder={t('toolbar.mapTitle')}
+            />
+          </label>
+        </div>
+      </div>
+
       <div className="toolbar__actions">
-        <LanguageSwitcher />
-        <button type="button" className="btn-compact" onClick={() => importRef.current?.click()}>
-          {t('toolbar.import')}
+        <LanguageToggle />
+        <div className="toolbar__divider" />
+        <button
+          type="button"
+          className="icon-btn"
+          title={t('toolbar.import')}
+          aria-label={t('toolbar.import')}
+          onClick={() => importRef.current?.click()}
+        >
+          <IconUpload />
         </button>
         <button
           type="button"
-          className="btn-compact"
+          className="icon-btn"
+          title={t('toolbar.export')}
+          aria-label={t('toolbar.export')}
           onClick={() => {
             void exportMap(map).catch((err) => {
               const message = err instanceof Error ? err.message : 'messages.exportFailed'
@@ -92,23 +139,39 @@ export function Toolbar({
             })
           }}
         >
-          {t('toolbar.export')}
+          <IconDownload />
         </button>
-        <button
-          type="button"
-          className="btn-compact btn-secondary"
-          onClick={() => confirmAndNew(createEmptyTemplate(t), 'confirm.blankLabel')}
-        >
-          {t('toolbar.blank')}
-        </button>
-        <button
-          type="button"
-          className="btn-compact btn-secondary"
-          onClick={() => confirmAndNew(OAKWOOD_TEMPLATE, 'confirm.sampleLabel')}
-        >
-          {t('toolbar.sample')}
-        </button>
-        <button type="button" className="btn-compact btn-secondary" onClick={onPreview}>
+        <div className="toolbar__divider" />
+        <div className="menu" ref={menuRef}>
+          <button
+            type="button"
+            className="btn-compact menu__trigger"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-expanded={menuOpen}
+          >
+            {t('toolbar.newMap')}
+            <IconChevronDown className="menu__caret" />
+          </button>
+          <div className={`menu__panel${menuOpen ? ' menu__panel--open' : ''}`}>
+            <button
+              type="button"
+              className="menu__item"
+              onClick={() => confirmAndNew(createEmptyTemplate(t), 'confirm.blankLabel')}
+            >
+              <IconFile />
+              {t('toolbar.blank')}
+            </button>
+            <button
+              type="button"
+              className="menu__item"
+              onClick={() => confirmAndNew(OAKWOOD_TEMPLATE, 'confirm.sampleLabel')}
+            >
+              <IconMap />
+              {t('toolbar.sample')}
+            </button>
+          </div>
+        </div>
+        <button type="button" className="btn-compact btn-primary" onClick={onPreview}>
           {t('toolbar.previewPrint')}
         </button>
         <input
