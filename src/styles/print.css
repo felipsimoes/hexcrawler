@@ -46,9 +46,14 @@
 
 .print-main {
   display: grid;
-  grid-template-columns: 52% 48%;
+  grid-template-columns: 52fr 48fr;
   gap: 0.15in;
   margin-bottom: 0.15in;
+}
+
+.print-map-column,
+.print-descriptions {
+  min-width: 0;
 }
 
 .print-map {

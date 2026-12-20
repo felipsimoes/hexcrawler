@@ -65,12 +65,9 @@ export function removeSubMap(root: HexCrawlerMap, path: MapPath, hexId: number):
     ...map,
     hexes: map.hexes.map((hex) => {
       if (hex.id !== hexId) return hex
-      return {
-        id: hex.id,
-        name: hex.name,
-        description: hex.description,
-        imageDataUrl: hex.imageDataUrl,
-      }
+      const rest = { ...hex }
+      delete rest.subMap
+      return rest
     }),
   }))
 }

@@ -1,26 +1,26 @@
-import { getDefaultTileRefForHex } from '../lib/tiles'
+import { getTileRefByKeyword } from '../lib/tiles'
 import type { HexCrawlerMap } from '../types/map'
 
 const HEX_DATA = [
-  { name: 'Appleburgh', description: 'A small village of mice and voles. The mayor is a shrew named Appleby. Trade in cheese and seeds.' },
-  { name: 'Pendle Hill', description: 'A steep hill crowned with ancient standing stones. Owls nest in the crags above.' },
-  { name: 'Craughley', description: 'Ruined cottages overgrown with bramble. Something stirs in the cellars.' },
-  { name: 'Nunsthorpe', description: 'An abandoned abbey where ghostly chanting echoes at dusk.' },
-  { name: 'The Thicketts', description: 'Dense thorny woods. Paths shift; travelers rarely emerge where they entered.' },
-  { name: 'Abbadon Hill', description: 'A barren mound said to be cursed. Nothing grows on its slopes.' },
-  { name: "Badger's Den", description: 'A fortified burrow ruled by a grizzled badger lord and his kin.' },
-  { name: 'Oakwood', description: 'The great oak at the heart of the region. Markets gather in its shade.' },
-  { name: 'Kettlesing', description: 'A hamlet famous for its kettle-shaped pond and herbalist frog.' },
-  { name: 'Winewath', description: 'Vineyards tended by field mice. The harvest festival draws crowds.' },
-  { name: 'Bingley Bog', description: 'Treacherous marshland. Will-o-wisps lead the unwary astray.' },
-  { name: 'Frog Fort', description: 'A lily-pad citadel ruled by the Frog Prince. Croaking guards patrol.' },
-  { name: 'Brickleforth-on-the-Hill', description: 'A crumbling manor on a hillock. The brickleforth family vanished years ago.' },
-  { name: 'Bramblerow', description: 'Hedgerows form a maze. Hedgehogs charge tolls at every turn.' },
-  { name: 'Gorling Lake', description: 'A deep lake with something large beneath the surface.' },
-  { name: 'Hyde Park', description: 'Overgrown formal gardens. Statues of forgotten heroes crumble.' },
-  { name: 'The Scrapheap', description: 'Piles of human refuse. Rats scavenge and trade in shiny trinkets.' },
-  { name: 'The Mulch', description: 'Rotting leaf litter and fungal groves. Spores hang thick in the air.' },
-  { name: 'M.I.A. HQ', description: 'Hidden burrow of the Mice Intelligence Agency. Agents come and go in secret.' },
+  { name: 'Appleburgh', description: 'A small village of mice and voles. The mayor is a shrew named Appleby. Trade in cheese and seeds.', tile: 'village' },
+  { name: 'Pendle Hill', description: 'A steep hill crowned with ancient standing stones. Owls nest in the crags above.', tile: 'stones' },
+  { name: 'Craughley', description: 'Ruined cottages overgrown with bramble. Something stirs in the cellars.', tile: 'ruins' },
+  { name: 'Nunsthorpe', description: 'An abandoned abbey where ghostly chanting echoes at dusk.', tile: 'tower' },
+  { name: 'The Thicketts', description: 'Dense thorny woods. Paths shift; travelers rarely emerge where they entered.', tile: 'forest' },
+  { name: 'Abbadon Hill', description: 'A barren mound said to be cursed. Nothing grows on its slopes.', tile: 'graveyard' },
+  { name: "Badger's Den", description: 'A fortified burrow ruled by a grizzled badger lord and his kin.', tile: 'hole' },
+  { name: 'Oakwood', description: 'The great oak at the heart of the region. Markets gather in its shade.', tile: 'trees' },
+  { name: 'Kettlesing', description: 'A hamlet famous for its kettle-shaped pond and herbalist frog.', tile: 'lake' },
+  { name: 'Winewath', description: 'Vineyards tended by field mice. The harvest festival draws crowds.', tile: 'farms' },
+  { name: 'Bingley Bog', description: 'Treacherous marshland. Will-o-wisps lead the unwary astray.', tile: 'swamp' },
+  { name: 'Frog Fort', description: 'A lily-pad citadel ruled by the Frog Prince. Croaking guards patrol.', tile: 'keep' },
+  { name: 'Brickleforth-on-the-Hill', description: 'A crumbling manor on a hillock. The brickleforth family vanished years ago.', tile: 'ruins' },
+  { name: 'Bramblerow', description: 'Hedgerows form a maze. Hedgehogs charge tolls at every turn.', tile: 'dead-Trees' },
+  { name: 'Gorling Lake', description: 'A deep lake with something large beneath the surface.', tile: 'lake' },
+  { name: 'Hyde Park', description: 'Overgrown formal gardens. Statues of forgotten heroes crumble.', tile: 'stones' },
+  { name: 'The Scrapheap', description: 'Piles of human refuse. Rats scavenge and trade in shiny trinkets.', tile: 'hole' },
+  { name: 'The Mulch', description: 'Rotting leaf litter and fungal groves. Spores hang thick in the air.', tile: 'fog' },
+  { name: 'M.I.A. HQ', description: 'Hidden burrow of the Mice Intelligence Agency. Agents come and go in secret.', tile: 'cave' },
 ] as const
 
 export const OAKWOOD_TEMPLATE: HexCrawlerMap = {
@@ -30,7 +30,7 @@ export const OAKWOOD_TEMPLATE: HexCrawlerMap = {
     id: index + 1,
     name: hex.name,
     description: hex.description,
-    imageDataUrl: getDefaultTileRefForHex(index),
+    imageDataUrl: getTileRefByKeyword('foundation', hex.tile),
   })),
   encounters: [
     'd6 frogs are kidnapping an important mouse.',

@@ -4,6 +4,8 @@ export interface HexPosition {
   r: number
 }
 
+export type HexOrientation = 'pointy' | 'flat'
+
 function cubeDistance(q: number, r: number): number {
   const s = -q - r
   return Math.max(Math.abs(q), Math.abs(r), Math.abs(s))
@@ -20,8 +22,18 @@ function ringCoords(radius: number): Array<{ q: number; r: number }> {
   return coords
 }
 
-/** Pointy-top pixel position from axial coordinates. */
-export function axialToPixel(q: number, r: number, size: number): { x: number; y: number } {
+/** Pixel position from axial coordinates, for either hex orientation. */
+export function axialToPixel(
+  q: number,
+  r: number,
+  size: number,
+  orientation: HexOrientation = 'pointy',
+): { x: number; y: number } {
+  if (orientation === 'flat') {
+    const x = size * (3 / 2) * q
+    const y = size * Math.sqrt(3) * (r + q / 2)
+    return { x, y }
+  }
   const x = size * Math.sqrt(3) * (q + r / 2)
   const y = size * (3 / 2) * r
   return { x, y }
@@ -66,11 +78,17 @@ export const HEX_GAP = 0
 export const HEX_BADGE_RADIUS = 10
 export const HEX_BADGE_OUTSET = 11
 
-/** Pointy-top hex vertices (point at top and bottom). */
-export function hexPolygonPoints(cx: number, cy: number, size: number): string {
+/** Hex vertices; pointy-top has a point at top and bottom, flat-top has flat edges there. */
+export function hexPolygonPoints(
+  cx: number,
+  cy: number,
+  size: number,
+  orientation: HexOrientation = 'pointy',
+): string {
+  const offset = orientation === 'flat' ? 0 : -90
   const points: string[] = []
   for (let i = 0; i < 6; i++) {
-    const angle = ((60 * i - 90) * Math.PI) / 180
+    const angle = ((60 * i + offset) * Math.PI) / 180
     const x = cx + size * Math.cos(angle)
     const y = cy + size * Math.sin(angle)
     points.push(`${x},${y}`)
@@ -78,9 +96,22 @@ export function hexPolygonPoints(cx: number, cy: number, size: number): string {
   return points.join(' ')
 }
 
-export function getGridBounds(size: number) {
-  const halfWidth = (Math.sqrt(3) / 2) * size
-  const halfHeight = size
+/** SVG transform rotating/mirroring a hex's artwork in place around its center. */
+export function hexImageTransform(
+  cx: number,
+  cy: number,
+  rotation = 0,
+  flipH = false,
+  flipV = false,
+): string {
+  const sx = flipH ? -1 : 1
+  const sy = flipV ? -1 : 1
+  return `translate(${cx} ${cy}) rotate(${rotation}) scale(${sx} ${sy}) translate(${-cx} ${-cy})`
+}
+
+export function getGridBounds(size: number, orientation: HexOrientation = 'pointy') {
+  const halfWidth = orientation === 'flat' ? size : (Math.sqrt(3) / 2) * size
+  const halfHeight = orientation === 'flat' ? (Math.sqrt(3) / 2) * size : size
   const badgeR = HEX_BADGE_RADIUS + 2
 
   let minX = Infinity
@@ -90,7 +121,7 @@ export function getGridBounds(size: number) {
   const centers: Array<{ x: number; y: number }> = []
 
   for (const pos of HEX_POSITIONS) {
-    const { x, y } = axialToPixel(pos.q, pos.r, size)
+    const { x, y } = axialToPixel(pos.q, pos.r, size, orientation)
     centers.push({ x, y })
     minX = Math.min(minX, x - halfWidth)
     maxX = Math.max(maxX, x + halfWidth)

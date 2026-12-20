@@ -4,8 +4,8 @@ import { OAKWOOD_TEMPLATE } from '../data/oakwood-template'
 import { useI18n, translateError } from '../i18n'
 import { exportMap, importMapFromFile, isHexcrawlFile } from '../lib/persistence'
 import { cloneMap } from '../lib/validation'
-import { IconChevronDown, IconDownload, IconFile, IconMap, IconUpload } from './icons'
-import type { HexCrawlerMap } from '../types/map'
+import { IconChevronDown, IconDownload, IconFile, IconHex, IconHexFlat, IconMap, IconUpload } from './icons'
+import type { HexCrawlerMap, HexOrientation } from '../types/map'
 import type { Locale } from '../i18n'
 
 interface ToolbarProps {
@@ -16,6 +16,43 @@ interface ToolbarProps {
   onPreview: () => void
   onError: (message: string) => void
   map: HexCrawlerMap
+  orientation: HexOrientation
+  onOrientationChange: (orientation: HexOrientation) => void
+}
+
+function OrientationToggle({
+  orientation,
+  onChange,
+}: {
+  orientation: HexOrientation
+  onChange: (orientation: HexOrientation) => void
+}) {
+  const { t } = useI18n()
+
+  return (
+    <div className="orientation-toggle toolbar__orientation" role="group" aria-label={t('toolbar.orientation')}>
+      <button
+        type="button"
+        title={t('toolbar.orientationPointy')}
+        aria-label={t('toolbar.orientationPointy')}
+        aria-pressed={orientation === 'pointy'}
+        className={orientation === 'pointy' ? 'orientation-toggle__option--active' : undefined}
+        onClick={() => onChange('pointy')}
+      >
+        <IconHex />
+      </button>
+      <button
+        type="button"
+        title={t('toolbar.orientationFlat')}
+        aria-label={t('toolbar.orientationFlat')}
+        aria-pressed={orientation === 'flat'}
+        className={orientation === 'flat' ? 'orientation-toggle__option--active' : undefined}
+        onClick={() => onChange('flat')}
+      >
+        <IconHexFlat />
+      </button>
+    </div>
+  )
 }
 
 function LanguageToggle() {
@@ -49,6 +86,8 @@ export function Toolbar({
   onPreview,
   onError,
   map,
+  orientation,
+  onOrientationChange,
 }: ToolbarProps) {
   const { t } = useI18n()
   const importRef = useRef<HTMLInputElement>(null)
@@ -116,6 +155,7 @@ export function Toolbar({
       </div>
 
       <div className="toolbar__actions">
+        <OrientationToggle orientation={orientation} onChange={onOrientationChange} />
         <LanguageToggle />
         <div className="toolbar__divider" />
         <button

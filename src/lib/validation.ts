@@ -26,8 +26,8 @@ function isFaction(value: unknown): value is Faction {
       typeof g === 'object' &&
       typeof g.text === 'string' &&
       typeof g.clockSlots === 'number' &&
-      g.clockSlots >= 3 &&
-      g.clockSlots <= 5,
+      g.clockSlots >= 2 &&
+      g.clockSlots <= 6,
   )
 }
 
@@ -46,6 +46,12 @@ function isHexCell(value: unknown, depth: number): value is HexCell {
     return false
   }
 
+  if (hex.imageRotation !== undefined && ![0, 90, 180, 270].includes(hex.imageRotation)) {
+    return false
+  }
+  if (hex.imageFlipH !== undefined && typeof hex.imageFlipH !== 'boolean') return false
+  if (hex.imageFlipV !== undefined && typeof hex.imageFlipV !== 'boolean') return false
+
   if (hex.subMap === undefined) return true
   return isHexCrawlerMap(hex.subMap, depth + 1)
 }
@@ -57,6 +63,13 @@ function isHexCrawlerMap(data: unknown, depth: number): data is HexCrawlerMap {
   const map = data as HexCrawlerMap
   if (map.version !== 1) return false
   if (typeof map.title !== 'string') return false
+  if (
+    map.hexOrientation !== undefined &&
+    map.hexOrientation !== 'pointy' &&
+    map.hexOrientation !== 'flat'
+  ) {
+    return false
+  }
   if (!Array.isArray(map.hexes) || map.hexes.length !== 19 || !map.hexes.every((h) => isHexCell(h, depth))) {
     return false
   }

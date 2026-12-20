@@ -12,6 +12,9 @@ export const en = {
     sample: 'Oakwood sample',
     previewPrint: 'Preview & Print',
     language: 'Language',
+    orientation: 'Hex orientation',
+    orientationPointy: 'Pointy-top hexes',
+    orientationFlat: 'Flat-top hexes',
   },
   confirm: {
     newMap: 'Start a new map ({{label}})? Unsaved changes remain in your browser draft.',
@@ -64,6 +67,9 @@ export const en = {
     dragHint: 'Drag an image here or',
     browse: 'browse',
     dropHint: 'PNG, JPEG or WebP · resized automatically',
+    rotate: 'Rotate image',
+    flipHorizontal: 'Flip image horizontally',
+    flipVertical: 'Flip image vertically',
   },
   nested: {
     breadcrumb: 'Map navigation',

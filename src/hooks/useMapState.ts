@@ -9,7 +9,7 @@ import {
 } from '../lib/map-tree'
 import { loadFromLocalStorage, saveToLocalStorage } from '../lib/persistence'
 import { cloneMap } from '../lib/validation'
-import type { FactionGoal, HexCrawlerMap, MapPath } from '../types/map'
+import type { FactionGoal, HexCrawlerMap, HexOrientation, MapPath } from '../types/map'
 
 function getInitialMap(): HexCrawlerMap {
   return loadFromLocalStorage() ?? cloneMap(OAKWOOD_TEMPLATE)
@@ -63,6 +63,13 @@ export function useMapState() {
   const setTitle = useCallback(
     (title: string) => {
       updateActiveMap((prev) => ({ ...prev, title }))
+    },
+    [updateActiveMap],
+  )
+
+  const setHexOrientation = useCallback(
+    (hexOrientation: HexOrientation) => {
+      updateActiveMap((prev) => ({ ...prev, hexOrientation }))
     },
     [updateActiveMap],
   )
@@ -224,6 +231,7 @@ export function useMapState() {
     replaceMap,
     navigateTo,
     setTitle,
+    setHexOrientation,
     updateHex,
     expandSelectedHex,
     openSubMap,

@@ -12,6 +12,9 @@ export const ptBR = {
     sample: 'Exemplo Oakwood',
     previewPrint: 'Visualizar e imprimir',
     language: 'Idioma',
+    orientation: 'Orientação dos hexágonos',
+    orientationPointy: 'Hexágonos em pé',
+    orientationFlat: 'Hexágonos deitados',
   },
   confirm: {
     newMap:
@@ -65,6 +68,9 @@ export const ptBR = {
     dragHint: 'Arraste uma imagem aqui ou',
     browse: 'procure',
     dropHint: 'PNG, JPEG ou WebP · redimensionada automaticamente',
+    rotate: 'Girar imagem',
+    flipHorizontal: 'Espelhar imagem na horizontal',
+    flipVertical: 'Espelhar imagem na vertical',
   },
   nested: {
     breadcrumb: 'Navegação do mapa',

@@ -321,6 +321,45 @@ textarea,
   box-shadow: var(--shadow-sm);
 }
 
+.orientation-toggle {
+  display: flex;
+  background: var(--paper-2);
+  border-radius: 999px;
+  padding: 0.15rem;
+}
+
+.orientation-toggle button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: none;
+  background: none;
+  border-radius: 999px;
+  color: var(--ink-faint);
+}
+
+.orientation-toggle button:hover {
+  color: var(--ink);
+}
+
+.orientation-toggle button.orientation-toggle__option--active {
+  background: var(--paper-0);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.icon-btn--active {
+  background: var(--brass-wash);
+  color: var(--brass-dark);
+}
+
+.icon-btn--active:hover {
+  background: var(--brass-wash);
+  color: var(--brass-dark);
+}
+
 /* ---------- fields ---------- */
 .field {
   display: flex;

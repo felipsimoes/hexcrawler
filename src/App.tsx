@@ -27,6 +27,7 @@ function App() {
     replaceMap,
     navigateTo,
     setTitle,
+    setHexOrientation,
     updateHex,
     expandSelectedHex,
     openSubMap,
@@ -83,6 +84,8 @@ function App() {
             onPreview={() => setMode('print')}
             onError={showMessage}
             map={rootMap}
+            orientation={map.hexOrientation ?? 'pointy'}
+            onOrientationChange={setHexOrientation}
           />
           <Breadcrumb segments={breadcrumbs} onNavigate={navigateTo} />
           <main className="editor-layout no-print">
@@ -97,6 +100,7 @@ function App() {
                     hexes={map.hexes}
                     selectedHexId={selectedHexId}
                     interactive
+                    orientation={map.hexOrientation ?? 'pointy'}
                     onSelectHex={setSelectedHexId}
                     onOpenHex={openSubMap}
                   />

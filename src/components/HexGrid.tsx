@@ -6,17 +6,19 @@ import {
   axialToPixel,
   badgePosition,
   getGridBounds,
+  hexImageTransform,
   hexPolygonPoints,
 } from '../data/hex-layout'
 import { resolveImageSrc } from '../lib/tiles'
 import { useI18n } from '../i18n'
-import type { HexCell } from '../types/map'
+import type { HexCell, HexOrientation } from '../types/map'
 
 interface HexGridProps {
   hexes: HexCell[]
   selectedHexId?: number
   interactive?: boolean
   size?: number
+  orientation?: HexOrientation
   onSelectHex?: (id: number) => void
   onOpenHex?: (id: number) => void
   showLabels?: boolean
@@ -28,6 +30,7 @@ export function HexGrid({
   selectedHexId,
   interactive = false,
   size = HEX_SIZE,
+  orientation = 'pointy',
   onSelectHex,
   onOpenHex,
   showLabels = true,
@@ -35,7 +38,7 @@ export function HexGrid({
 }: HexGridProps) {
   const { t } = useI18n()
   const hexMap = new Map(hexes.map((h) => [h.id, h]))
-  const bounds = getGridBounds(size)
+  const bounds = getGridBounds(size, orientation)
   const padding = 4
   const viewWidth = bounds.width + padding * 2
   const viewHeight = bounds.height + padding * 2
@@ -44,6 +47,17 @@ export function HexGrid({
   const drawSize = size - HEX_GAP
   const gridCenterX = (bounds.minX + bounds.maxX) / 2 + offsetX
   const gridCenterY = (bounds.minY + bounds.maxY) / 2 + offsetY
+
+  const cells = HEX_POSITIONS.map((pos) => {
+    const hex = hexMap.get(pos.id)
+    const { x, y } = axialToPixel(pos.q, pos.r, size, orientation)
+    const cx = x + offsetX
+    const cy = y + offsetY
+    const points = hexPolygonPoints(cx, cy, drawSize, orientation)
+    const badge = badgePosition(cx, cy, drawSize, gridCenterX, gridCenterY)
+    const imageSrc = resolveImageSrc(hex?.imageDataUrl ?? null)
+    return { pos, hex, cx, cy, points, badge, imageSrc }
+  })
 
   return (
     <svg
@@ -56,28 +70,18 @@ export function HexGrid({
       aria-label={t('hexGrid.ariaLabel')}
     >
       <defs>
-        {HEX_POSITIONS.map((pos) => {
-          const { x, y } = axialToPixel(pos.q, pos.r, size)
-          const cx = x + offsetX
-          const cy = y + offsetY
+        {cells.map(({ pos, cx, cy }) => {
           const clipId = `hex-clip-${pos.id}`
           return (
             <clipPath key={clipId} id={clipId}>
-              <polygon points={hexPolygonPoints(cx, cy, drawSize)} />
+              <polygon points={hexPolygonPoints(cx, cy, drawSize, orientation)} />
             </clipPath>
           )
         })}
       </defs>
 
-      {HEX_POSITIONS.map((pos) => {
-        const hex = hexMap.get(pos.id)
-        const { x, y } = axialToPixel(pos.q, pos.r, size)
-        const cx = x + offsetX
-        const cy = y + offsetY
-        const points = hexPolygonPoints(cx, cy, drawSize)
+      {cells.map(({ pos, hex, cx, cy, points, imageSrc }) => {
         const isSelected = selectedHexId === pos.id
-        const badge = badgePosition(cx, cy, drawSize, gridCenterX, gridCenterY)
-        const imageSrc = resolveImageSrc(hex?.imageDataUrl ?? null)
 
         return (
           <g
@@ -111,6 +115,7 @@ export function HexGrid({
                 height={drawSize * 2}
                 clipPath={`url(#hex-clip-${pos.id})`}
                 preserveAspectRatio="xMidYMid slice"
+                transform={hexImageTransform(cx, cy, hex?.imageRotation ?? 0, hex?.imageFlipH, hex?.imageFlipV)}
               />
             ) : (
               <g clipPath={`url(#hex-clip-${pos.id})`}>
@@ -154,15 +159,18 @@ export function HexGrid({
                 r={4}
               />
             )}
-            <g className="hex-cell__badge">
-              <circle cx={badge.x} cy={badge.y} r={HEX_BADGE_RADIUS} />
-              <text x={badge.x} y={badge.y + 4} textAnchor="middle">
-                {pos.id}
-              </text>
-            </g>
           </g>
         )
       })}
+
+      {cells.map(({ pos, badge }) => (
+        <g key={`badge-${pos.id}`} className="hex-cell__badge">
+          <circle cx={badge.x} cy={badge.y} r={HEX_BADGE_RADIUS} />
+          <text x={badge.x} y={badge.y + 4} textAnchor="middle">
+            {pos.id}
+          </text>
+        </g>
+      ))}
     </svg>
   )
 }

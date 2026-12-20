@@ -245,6 +245,10 @@
   color: var(--ink-faint);
 }
 
+.hex-cell__badge {
+  pointer-events: none;
+}
+
 .hex-cell__badge circle {
   fill: var(--ink);
 }
@@ -434,6 +438,11 @@
   color: var(--ink-faint);
   text-align: center;
   max-width: 140px;
+}
+
+.appearance__transform-controls {
+  display: flex;
+  gap: 0.25rem;
 }
 
 .appearance__body {

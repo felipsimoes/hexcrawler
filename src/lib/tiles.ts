@@ -98,16 +98,12 @@ export function getTilesByCategory(category: string): TileAsset[] {
   return TILE_CATALOG.filter((tile) => tile.category === category)
 }
 
-/** Default foundation tiles for hex index 0..18 (maps to numbered foundation art). */
-export function getDefaultTileRefForHex(hexIndex: number): string | null {
-  const foundation = getTilesByCategory('foundation')
-  const numbered = foundation
-    .map((tile) => ({ tile, number: Number(tile.filename.match(/^(\d+)/)?.[1] ?? NaN) }))
-    .filter((entry) => !Number.isNaN(entry.number))
-    .sort((a, b) => a.number - b.number)
-
-  const match = numbered.find((entry) => entry.number === hexIndex + 1) ?? numbered[hexIndex]
-  return match ? toTileReference(match.tile.id) : null
+/** Finds a tile in `category` whose filename matches `keyword` (e.g. 'village', 'swamp'). */
+export function getTileRefByKeyword(category: string, keyword: string): string | null {
+  const match = getTilesByCategory(category).find((tile) =>
+    tile.filename.toLowerCase().includes(keyword.toLowerCase()),
+  )
+  return match ? toTileReference(match.id) : null
 }
 
 export function categoryLabel(category: string): string {

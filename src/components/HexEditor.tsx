@@ -2,8 +2,17 @@ import { useEffect, useRef, useState } from 'react'
 import { useI18n, translateError } from '../i18n'
 import { resizeImageToDataUrl } from '../lib/images'
 import { categoryLabel, getTileById, isTileReference, resolveImageSrc } from '../lib/tiles'
-import type { HexCell } from '../types/map'
-import { IconHex, IconImage, IconMap, IconUpload, IconX } from './icons'
+import type { HexCell, ImageRotation } from '../types/map'
+import {
+  IconFlipHorizontal,
+  IconFlipVertical,
+  IconHex,
+  IconImage,
+  IconMap,
+  IconRotate,
+  IconUpload,
+  IconX,
+} from './icons'
 import { TilePicker } from './TilePicker'
 
 interface HexEditorProps {
@@ -51,11 +60,16 @@ export function HexEditor({
     if (!file) return
     try {
       const dataUrl = await resizeImageToDataUrl(file)
-      onChange({ imageDataUrl: dataUrl })
+      onChange({ imageDataUrl: dataUrl, imageRotation: 0, imageFlipH: false, imageFlipV: false })
     } catch (err) {
       const message = err instanceof Error ? err.message : 'messages.imageUploadFailed'
       onError(translateError(message, t))
     }
+  }
+
+  const handleRotate = () => {
+    const next = (((hex.imageRotation ?? 0) + 90) % 360) as ImageRotation
+    onChange({ imageRotation: next })
   }
 
   const handleRemoveSubMap = () => {
@@ -124,7 +138,13 @@ export function HexEditor({
         <div className="appearance__preview-wrap">
           <div className="appearance__preview">
             {previewSrc ? (
-              <img src={previewSrc} alt={t('hexEditor.title', { id: hex.id })} />
+              <img
+                src={previewSrc}
+                alt={t('hexEditor.title', { id: hex.id })}
+                style={{
+                  transform: `rotate(${hex.imageRotation ?? 0}deg) scaleX(${hex.imageFlipH ? -1 : 1}) scaleY(${hex.imageFlipV ? -1 : 1})`,
+                }}
+              />
             ) : (
               <div className="appearance__preview-empty">
                 <IconImage className="icon--lg" />
@@ -133,10 +153,45 @@ export function HexEditor({
           </div>
           {caption && <span className="appearance__preview-caption">{caption}</span>}
           {hex.imageDataUrl && (
+            <div className="appearance__transform-controls">
+              <button
+                type="button"
+                className="icon-btn"
+                title={t('hexEditor.rotate')}
+                aria-label={t('hexEditor.rotate')}
+                onClick={handleRotate}
+              >
+                <IconRotate />
+              </button>
+              <button
+                type="button"
+                className={`icon-btn${hex.imageFlipH ? ' icon-btn--active' : ''}`}
+                title={t('hexEditor.flipHorizontal')}
+                aria-label={t('hexEditor.flipHorizontal')}
+                aria-pressed={Boolean(hex.imageFlipH)}
+                onClick={() => onChange({ imageFlipH: !hex.imageFlipH })}
+              >
+                <IconFlipHorizontal />
+              </button>
+              <button
+                type="button"
+                className={`icon-btn${hex.imageFlipV ? ' icon-btn--active' : ''}`}
+                title={t('hexEditor.flipVertical')}
+                aria-label={t('hexEditor.flipVertical')}
+                aria-pressed={Boolean(hex.imageFlipV)}
+                onClick={() => onChange({ imageFlipV: !hex.imageFlipV })}
+              >
+                <IconFlipVertical />
+              </button>
+            </div>
+          )}
+          {hex.imageDataUrl && (
             <button
               type="button"
               className="btn-small btn-secondary appearance__remove"
-              onClick={() => onChange({ imageDataUrl: null })}
+              onClick={() =>
+                onChange({ imageDataUrl: null, imageRotation: 0, imageFlipH: false, imageFlipV: false })
+              }
             >
               <IconX />
               {t('hexEditor.clearImage')}
@@ -169,7 +224,12 @@ export function HexEditor({
           </div>
 
           {appearanceTab === 'library' ? (
-            <TilePicker selectedValue={hex.imageDataUrl} onSelect={(imageDataUrl) => onChange({ imageDataUrl })} />
+            <TilePicker
+              selectedValue={hex.imageDataUrl}
+              onSelect={(imageDataUrl) =>
+                onChange({ imageDataUrl, imageRotation: 0, imageFlipH: false, imageFlipV: false })
+              }
+            />
           ) : (
             <div
               className={`dropzone${dragging ? ' dropzone--drag' : ''}`}
