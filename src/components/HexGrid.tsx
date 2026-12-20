@@ -147,7 +147,7 @@ export function HexGrid({
                 width={drawSize * 1.44}
                 height={28}
               >
-                <div xmlns="http://www.w3.org/1999/xhtml" className="hex-cell__name">{hex.name}</div>
+                <div className="hex-cell__name">{hex.name}</div>
               </foreignObject>
             )}
             <polygon className="hex-cell__border" points={points} />
