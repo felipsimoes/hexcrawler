@@ -117,6 +117,12 @@ export const en = {
   print: {
     backToEditor: 'Back to editor',
     printSavePdf: 'Print / Save PDF',
+    pageOrientation: 'Page orientation',
+    orientationPortrait: 'Portrait',
+    orientationLandscape: 'Landscape',
+    factionsLayout: 'Factions layout',
+    factionsLayoutSide: 'Side by side',
+    factionsLayoutBelow: 'Below',
     untitledMap: 'Untitled Map',
     locationFallback: 'Location {{id}}',
     encounters: 'Encounters',

@@ -46,7 +46,8 @@ function isHexCell(value: unknown, depth: number): value is HexCell {
     return false
   }
 
-  if (hex.imageRotation !== undefined && ![0, 90, 180, 270].includes(hex.imageRotation)) {
+  // Accepts legacy 90/270 values too, so maps saved before the switch to 60° steps still load.
+  if (hex.imageRotation !== undefined && ![0, 60, 90, 120, 180, 240, 270, 300].includes(hex.imageRotation)) {
     return false
   }
   if (hex.imageFlipH !== undefined && typeof hex.imageFlipH !== 'boolean') return false

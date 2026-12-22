@@ -118,6 +118,12 @@ export const ptBR = {
   print: {
     backToEditor: 'Voltar ao editor',
     printSavePdf: 'Imprimir / Salvar PDF',
+    pageOrientation: 'Orientação da página',
+    orientationPortrait: 'Retrato',
+    orientationLandscape: 'Paisagem',
+    factionsLayout: 'Layout das facções',
+    factionsLayoutSide: 'Lado a lado',
+    factionsLayoutBelow: 'Abaixo',
     untitledMap: 'Mapa sem título',
     locationFallback: 'Local {{id}}',
     encounters: 'Encontros',

@@ -8,6 +8,12 @@
   border: 1px solid #ccc;
 }
 
+.print-layout--landscape {
+  width: 11in;
+  min-height: 8.5in;
+  page: hc-landscape;
+}
+
 .print-map-column {
   display: flex;
   flex-direction: column;
@@ -87,6 +93,38 @@
   gap: 0.15in;
   border-top: 1px solid #000;
   padding-top: 0.12in;
+}
+
+.print-bottom--stacked {
+  grid-template-columns: 1fr 1fr;
+  grid-template-areas:
+    'encounters rumours'
+    'factions factions';
+}
+
+.print-bottom--stacked .print-encounters {
+  grid-area: encounters;
+}
+
+.print-bottom--stacked .print-rumours {
+  grid-area: rumours;
+}
+
+.print-bottom--stacked .print-factions {
+  grid-area: factions;
+}
+
+.print-bottom--stacked .print-factions__grid {
+  gap: 0.2in;
+}
+
+.print-bottom--stacked .print-faction h3 {
+  font-size: 10pt;
+}
+
+.print-bottom--stacked .print-faction__block h4,
+.print-bottom--stacked .print-faction ul {
+  font-size: 8.5pt;
 }
 
 .print-encounters h2,
@@ -196,6 +234,11 @@
 @media print {
   @page {
     size: letter;
+    margin: 0.35in;
+  }
+
+  @page hc-landscape {
+    size: letter landscape;
     margin: 0.35in;
   }
 

@@ -76,7 +76,6 @@ export const HEX_POSITIONS: HexPosition[] = buildHexPositions()
 export const HEX_SIZE = 52
 export const HEX_GAP = 0
 export const HEX_BADGE_RADIUS = 10
-export const HEX_BADGE_OUTSET = 11
 
 /** Hex vertices; pointy-top has a point at top and bottom, flat-top has flat edges there. */
 export function hexPolygonPoints(
@@ -143,7 +142,7 @@ export function getGridBounds(size: number, orientation: HexOrientation = 'point
   return { minX, maxX, minY, maxY, width: maxX - minX, height: maxY - minY }
 }
 
-/** Place number badge on the outward-facing edge of each hex. */
+/** Place number badge inside each hex, near its outward-facing edge. */
 export function badgePosition(
   cx: number,
   cy: number,
@@ -153,7 +152,8 @@ export function badgePosition(
 ): { x: number; y: number } {
   const dx = cx - gridCenterX
   const dy = cy - gridCenterY
-  const dist = size + HEX_BADGE_OUTSET
+  // Stay inside the hex's own bounds (apothem ≈ size * 0.87) rather than past its edge.
+  const dist = size * 0.72
 
   if (Math.hypot(dx, dy) < size * 0.15) {
     return { x: cx, y: cy - dist }

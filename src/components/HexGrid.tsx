@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import {
   HEX_BADGE_RADIUS,
   HEX_GAP,
@@ -37,6 +38,9 @@ export function HexGrid({
   className,
 }: HexGridProps) {
   const { t } = useI18n()
+  // Unique per instance, so multiple grids on the same page (e.g. print view
+  // with nested maps) don't collide on <clipPath> ids and steal each other's shapes.
+  const gridId = useId().replace(/:/g, '')
   const hexMap = new Map(hexes.map((h) => [h.id, h]))
   const bounds = getGridBounds(size, orientation)
   const padding = 4
@@ -71,7 +75,7 @@ export function HexGrid({
     >
       <defs>
         {cells.map(({ pos, cx, cy }) => {
-          const clipId = `hex-clip-${pos.id}`
+          const clipId = `hex-clip-${gridId}-${pos.id}`
           return (
             <clipPath key={clipId} id={clipId}>
               <polygon points={hexPolygonPoints(cx, cy, drawSize, orientation)} />
@@ -113,12 +117,12 @@ export function HexGrid({
                 y={cy - drawSize}
                 width={drawSize * 2}
                 height={drawSize * 2}
-                clipPath={`url(#hex-clip-${pos.id})`}
+                clipPath={`url(#hex-clip-${gridId}-${pos.id})`}
                 preserveAspectRatio="xMidYMid slice"
                 transform={hexImageTransform(cx, cy, hex?.imageRotation ?? 0, hex?.imageFlipH, hex?.imageFlipV)}
               />
             ) : (
-              <g clipPath={`url(#hex-clip-${pos.id})`}>
+              <g clipPath={`url(#hex-clip-${gridId}-${pos.id})`}>
                 <rect
                   x={cx - drawSize}
                   y={cy - drawSize}

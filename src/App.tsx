@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react'
 import { Breadcrumb } from './components/Breadcrumb'
 import { HexEditor } from './components/HexEditor'
 import { HexGrid } from './components/HexGrid'
-import { PrintLayout } from './components/PrintLayout'
+import { PrintLayout, type PrintFactionsLayout, type PrintPageOrientation } from './components/PrintLayout'
 import { SectionEditors } from './components/SectionEditors'
 import { Toolbar } from './components/Toolbar'
 import { useMapState } from './hooks/useMapState'
@@ -16,6 +16,8 @@ import './styles/print.css'
 function App() {
   const { t } = useI18n()
   const [mode, setMode] = useState<AppMode>('edit')
+  const [pageOrientation, setPageOrientation] = useState<PrintPageOrientation>('portrait')
+  const [factionsLayout, setFactionsLayout] = useState<PrintFactionsLayout>('side')
   const {
     rootMap,
     map,
@@ -169,11 +171,47 @@ function App() {
             <button type="button" className="btn-secondary" onClick={() => setMode('edit')}>
               {t('print.backToEditor')}
             </button>
+            <div className="print-option-group" role="group" aria-label={t('print.pageOrientation')}>
+              <button
+                type="button"
+                className={`print-option${pageOrientation === 'portrait' ? ' print-option--active' : ''}`}
+                aria-pressed={pageOrientation === 'portrait'}
+                onClick={() => setPageOrientation('portrait')}
+              >
+                {t('print.orientationPortrait')}
+              </button>
+              <button
+                type="button"
+                className={`print-option${pageOrientation === 'landscape' ? ' print-option--active' : ''}`}
+                aria-pressed={pageOrientation === 'landscape'}
+                onClick={() => setPageOrientation('landscape')}
+              >
+                {t('print.orientationLandscape')}
+              </button>
+            </div>
+            <div className="print-option-group" role="group" aria-label={t('print.factionsLayout')}>
+              <button
+                type="button"
+                className={`print-option${factionsLayout === 'side' ? ' print-option--active' : ''}`}
+                aria-pressed={factionsLayout === 'side'}
+                onClick={() => setFactionsLayout('side')}
+              >
+                {t('print.factionsLayoutSide')}
+              </button>
+              <button
+                type="button"
+                className={`print-option${factionsLayout === 'below' ? ' print-option--active' : ''}`}
+                aria-pressed={factionsLayout === 'below'}
+                onClick={() => setFactionsLayout('below')}
+              >
+                {t('print.factionsLayoutBelow')}
+              </button>
+            </div>
             <button type="button" className="btn-primary" onClick={() => window.print()}>
               {t('print.printSavePdf')}
             </button>
           </div>
-          <PrintLayout rootMap={rootMap} />
+          <PrintLayout rootMap={rootMap} pageOrientation={pageOrientation} factionsLayout={factionsLayout} />
         </div>
       )}
     </div>

@@ -68,7 +68,9 @@ export function HexEditor({
   }
 
   const handleRotate = () => {
-    const next = (((hex.imageRotation ?? 0) + 90) % 360) as ImageRotation
+    // Round any legacy 90°-step value onto the 60° grid before advancing.
+    const current = Math.round((hex.imageRotation ?? 0) / 60) * 60
+    const next = ((current + 60) % 360) as ImageRotation
     onChange({ imageRotation: next })
   }
 

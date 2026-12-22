@@ -13,7 +13,8 @@ export interface Faction {
   goals: FactionGoal[]
 }
 
-export type ImageRotation = 0 | 90 | 180 | 270
+/** Rotation in degrees, in 60° steps so artwork stays aligned to hex edges. */
+export type ImageRotation = 0 | 60 | 120 | 180 | 240 | 300
 
 export interface HexCell {
   id: number

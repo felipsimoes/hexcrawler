@@ -3,8 +3,13 @@ import { collectPrintPages } from '../lib/map-tree'
 import { HexGrid } from './HexGrid'
 import type { HexCrawlerMap, PrintPage } from '../types/map'
 
+export type PrintPageOrientation = 'portrait' | 'landscape'
+export type PrintFactionsLayout = 'side' | 'below'
+
 interface PrintLayoutProps {
   rootMap: HexCrawlerMap
+  pageOrientation?: PrintPageOrientation
+  factionsLayout?: PrintFactionsLayout
 }
 
 function ClockDots({ count }: { count: number }) {
@@ -17,12 +22,24 @@ function ClockDots({ count }: { count: number }) {
   )
 }
 
-function PrintPageView({ page, showTrail }: { page: PrintPage; showTrail: boolean }) {
+function PrintPageView({
+  page,
+  showTrail,
+  pageOrientation,
+  factionsLayout,
+}: {
+  page: PrintPage
+  showTrail: boolean
+  pageOrientation: PrintPageOrientation
+  factionsLayout: PrintFactionsLayout
+}) {
   const { t } = useI18n()
   const { map } = page
 
   return (
-    <div className="print-layout">
+    <div
+      className={`print-layout${pageOrientation === 'landscape' ? ' print-layout--landscape' : ''}`}
+    >
       {showTrail && page.path.length > 0 && (
         <p className="print-trail">{page.label}</p>
       )}
@@ -50,7 +67,7 @@ function PrintPageView({ page, showTrail }: { page: PrintPage; showTrail: boolea
         </div>
       </div>
 
-      <div className="print-bottom">
+      <div className={`print-bottom${factionsLayout === 'below' ? ' print-bottom--stacked' : ''}`}>
         <section className="print-encounters">
           <h2>{t('print.encounters')}</h2>
           <p className="print-subtitle">{t('print.encounterTable')}</p>
@@ -105,7 +122,11 @@ function PrintPageView({ page, showTrail }: { page: PrintPage; showTrail: boolea
   )
 }
 
-export function PrintLayout({ rootMap }: PrintLayoutProps) {
+export function PrintLayout({
+  rootMap,
+  pageOrientation = 'portrait',
+  factionsLayout = 'side',
+}: PrintLayoutProps) {
   const pages = collectPrintPages(rootMap)
   const multiPage = pages.length > 1
 
@@ -114,7 +135,12 @@ export function PrintLayout({ rootMap }: PrintLayoutProps) {
       {pages.map((page, index) => (
         <div key={page.path.join('-') || 'root'} className="print-page-wrap">
           {index > 0 && <div className="print-page-break" />}
-          <PrintPageView page={page} showTrail={multiPage} />
+          <PrintPageView
+            page={page}
+            showTrail={multiPage}
+            pageOrientation={pageOrientation}
+            factionsLayout={factionsLayout}
+          />
         </div>
       ))}
     </div>
